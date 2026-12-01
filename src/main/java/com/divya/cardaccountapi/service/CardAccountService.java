@@ -6,8 +6,12 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.divya.cardaccountapi.exception.AccountNotFoundException;
+import com.divya.cardaccountapi.exception.BusinessRuleException;
 import com.divya.cardaccountapi.model.CardAccount;
 import com.divya.cardaccountapi.repository.CardAccountRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class CardAccountService {
@@ -29,5 +33,27 @@ public class CardAccountService {
     public CardAccount createCardAccount(String holderName, String maskedCardNumber, BigDecimal balance) {
         CardAccount account = new CardAccount(null, holderName, maskedCardNumber, balance, "ACTIVE");
         return cardAccountRepository.save(account);
+    }
+
+    @Transactional
+    public List<CardAccount> transfer(Long fromId, Long toId, BigDecimal amount) {
+        if (fromId.equals(toId)) {
+            throw new BusinessRuleException("Cannot transfer to the same account");
+        }
+        CardAccount from = cardAccountRepository.findById(fromId)
+                .orElseThrow(() -> new AccountNotFoundException(fromId));
+        CardAccount to = cardAccountRepository.findById(toId)
+                .orElseThrow(() -> new AccountNotFoundException(toId));
+
+        if (!"ACTIVE".equals(from.getStatus()) || !"ACTIVE".equals(to.getStatus())) {
+            throw new BusinessRuleException("Both accounts must be ACTIVE");
+        }
+        if (from.getBalance().compareTo(amount) < 0) {
+            throw new BusinessRuleException("Insufficient balance");
+        }
+
+        from.setBalance(from.getBalance().subtract(amount));
+        to.setBalance(to.getBalance().add(amount));
+        return List.of(from, to);
     }
 }

@@ -26,6 +26,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/accounts/**").hasAuthority("SCOPE_accounts.read")
                 .requestMatchers(HttpMethod.POST, "/accounts").hasAuthority("SCOPE_accounts.write")
+                .requestMatchers(HttpMethod.POST, "/accounts/transfer").hasAuthority("SCOPE_accounts.write")
                 .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}));
         return http.build();
