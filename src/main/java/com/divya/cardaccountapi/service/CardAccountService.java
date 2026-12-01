@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.divya.cardaccountapi.exception.AccountNotFoundException;
@@ -22,8 +24,8 @@ public class CardAccountService {
         this.cardAccountRepository = cardAccountRepository;
     }
 
-    public List<CardAccount> getAllCardAccounts() {
-        return cardAccountRepository.findAll();
+    public Page<CardAccount> getAllCardAccounts(Pageable pageable) {
+        return cardAccountRepository.findAll(pageable);
     }
 
     public Optional<CardAccount> getCardAccountById(Long id) {
