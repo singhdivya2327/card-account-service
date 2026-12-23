@@ -58,4 +58,19 @@ public class CardAccountService {
         to.setBalance(to.getBalance().add(amount));
         return List.of(from, to);
     }
+
+    @Transactional
+    public CardAccount closeAccount(Long id){
+        CardAccount account = cardAccountRepository.findById(id)
+        .orElseThrow(() -> new AccountNotFoundException(id));
+        if("CLOSED".equals(account.getStatus())){
+            throw new BusinessRuleException("Account is already closed");
+        }
+        if (account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
+            throw new BusinessRuleException("Account has a balance, cannot be closed");
+        }
+        account.setStatus("CLOSED");
+        return account;
+
+    }
 }
