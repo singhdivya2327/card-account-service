@@ -8,6 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -51,7 +53,27 @@ public class GlobalExceptionHandler {
     body.put("error", "Business rule violated");
     body.put("message", ex.getMessage());
 
-    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(body);
+}
+
+@ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+public ResponseEntity<Map<String, Object>> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException ex) {
+    Map<String, Object> body = new LinkedHashMap<>();
+    body.put("timestamp", Instant.now().toString());
+    body.put("status", 415);
+    body.put("error", "Unsupported media type");
+    body.put("message", "Content-Type must be application/json");
+    return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(body);
+}
+
+@ExceptionHandler(HttpMessageNotReadableException.class)
+public ResponseEntity<Map<String, Object>> handleMalformedJson(HttpMessageNotReadableException ex) {
+    Map<String, Object> body = new LinkedHashMap<>();
+    body.put("timestamp", Instant.now().toString());
+    body.put("status", 400);
+    body.put("error", "Malformed request");
+    body.put("message", "Request body is missing or not valid JSON");
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
 }
 
     @ExceptionHandler(Exception.class)
