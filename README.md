@@ -8,22 +8,23 @@ layer at a time as I finish each topic.
 - Java 21
 - Spring Boot 4.1.2 (Spring Web MVC, Validation)
 - Spring Security (OAuth2 resource server, JWT)
+- Spring Data JPA (Hibernate) with MySQL
+- JUnit 5, Mockito and MockMvc
 - Gradle
 
 ## Run locally
-Requires JDK 21.
+Requires JDK 21 and MySQL, with a database `card_account_db` and a user `card_app`
+that has access to it.
 
-The API is secured with OAuth2 (JWT bearer tokens), so a secret is required at startup.
-Set `JWT_SECRET` (at least 32 characters) before running:
+The API is secured with JWT bearer tokens. Set both variables before running:
 
 ```powershell
 $env:JWT_SECRET="your-secret-at-least-32-characters-long"
+$env:DB_PASSWORD="your-database-password"
 .\gradlew.bat bootRun
 ```
 
 The app starts on http://localhost:8080.
-
-Requires MySQL with a database card_account_db. Set DB_PASSWORD as well as JWT_SECRET before running.
 
 ## Endpoints
 | Method | Path                                | Required scope   | Description                                                    |
@@ -38,6 +39,29 @@ Requires MySQL with a database card_account_db. Set DB_PASSWORD as well as JWT_S
 Requests without a valid token get 401. A valid token without the required scope gets 403.
 A transfer that breaks a rule (same account, inactive account, insufficient balance) gets 422.
 
+## Error responses
+| Status | When |
+|--------|------|
+| 400    | Invalid fields, or a body that is not valid JSON |
+| 401    | No valid token |
+| 403    | Token lacks the required scope |
+| 404    | Account not found |
+| 415    | Content-Type is not supported |
+| 422    | A transfer breaks a rule (same account, inactive account, insufficient balance) |
+| 500    | Unexpected error |
+
+## Testing
+
+```powershell
+.\gradlew.bat test
+```
+
+These tests need no MySQL or secrets.
+
+- Service unit tests: transfer and account closing rules
+- Controller tests: responses and error bodies
+- Security tests: 401, 403 and scope rules, including the transfer endpoint
+
 ## Status
 Done:
 - Project setup, package structure, health endpoint
@@ -48,6 +72,9 @@ Done:
 - MySQL with Spring Data JPA, and transactions
 - Transfer and the rollback test
 - Transactions and Pagination
+- Unit, controller and security tests
 
 Planned (in this order):
-- Unit tests, Docker, and splitting into microservices
+- Actuator, profiles and configuration properties
+- Caching
+- Integration tests, Docker and microservices
