@@ -21,6 +21,7 @@ import com.divya.cardaccountapi.config.SecurityConfig;
 import com.divya.cardaccountapi.model.CardAccount;
 import com.divya.cardaccountapi.service.CardAccountService;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -75,11 +76,29 @@ class CardAccountSecurityTest {
     }
 
     @Test
-    void transfer_returns200WithTheWriteScope() throws Exception{
+    void transfer_returns200WithTheWriteScope() throws Exception {
         mockMvc.perform(post("/accounts/transfer")
-        .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_accounts.write")))
-        .contentType(MediaType.APPLICATION_JSON)
-        .content("{\"fromId\":1,\"toId\":2,\"amount\":100.00}"))
-        .andExpect(status().isOk());
+                .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_accounts.write")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"fromId\":1,\"toId\":2,\"amount\":100.00}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void actuatorInfo_returns401WithoutAToken() throws Exception {
+        mockMvc.perform(get("/actuator/info"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void actuatorHealth_isOpenWithoutAToken() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(result -> assertNotEquals(401, result.getResponse().getStatus()));
+    }
+
+    @Test
+    void actuatorReadiness_isOpenWithoutAToken() throws Exception {
+        mockMvc.perform(get("/actuator/health/readiness"))
+                .andExpect(result -> assertNotEquals(401, result.getResponse().getStatus()));
     }
 }
