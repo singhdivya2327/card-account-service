@@ -24,6 +24,8 @@ $env:DB_PASSWORD="your-database-password"
 .\gradlew.bat bootRun
 ```
 
+Choose a profile before running: `$env:SPRING_PROFILES_ACTIVE="dev"` (or `"prod"`).
+
 The app starts on http://localhost:8080.
 
 ## Endpoints
